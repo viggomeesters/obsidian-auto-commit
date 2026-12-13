@@ -1,7 +1,7 @@
 import { FileSystemAdapter, Notice, Plugin } from "obsidian";
 import { Committer } from "./commit.ts";
 import { lastCommitText, report } from "./report.ts";
-import type { Shown } from "./report.ts";
+import type { Report, Shown } from "./report.ts";
 
 const INTERVAL_MS = 5 * 60 * 1000;
 
@@ -9,6 +9,7 @@ export default class AutoCommitPlugin extends Plugin {
 	private committer: Committer | null = null;
 	private statusEl: HTMLElement | null = null;
 	private shown: Shown = { lastAt: null, lastError: "" };
+	private reported = false;
 
 	onload(): void {
 		this.statusEl = this.addStatusBarItem();
@@ -27,20 +28,26 @@ export default class AutoCommitPlugin extends Plugin {
 	private async showLastCommit(): Promise<void> {
 		if (!this.committer) return;
 		const last = await this.committer.lastCommit();
+		// A commit round that finished in the meantime knows better.
+		if (this.reported) return;
 		if (last.kind === "error") {
-			this.statusEl?.setText(`Commit failed: ${last.message}`);
+			this.show(report(last, false, this.shown, new Date()));
 		} else {
 			this.shown = { lastAt: last.at, lastError: "" };
 			this.statusEl?.setText(lastCommitText(last.at, new Date()));
 		}
 	}
 
-	private async run(manual: boolean): Promise<void> {
-		if (!this.committer) return;
-		const outcome = await this.committer.commit();
-		const result = report(outcome, manual, this.shown, new Date());
+	private show(result: Report): void {
 		this.shown = result.shown;
 		if (result.status !== null) this.statusEl?.setText(result.status);
 		if (result.notice !== null) new Notice(result.notice);
+	}
+
+	private async run(manual: boolean): Promise<void> {
+		if (!this.committer) return;
+		const outcome = await this.committer.commit();
+		this.reported = true;
+		this.show(report(outcome, manual, this.shown, new Date()));
 	}
 }

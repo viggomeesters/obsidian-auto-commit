@@ -203,8 +203,92 @@ test("a commit that Git refuses: an error with Git's reason, and no commit", asy
 	writeFileSync(hook, "#!/bin/sh\necho 'refused by the hook' >&2\nexit 1\n");
 	chmodSync(hook, 0o755);
 	write(dir, "note.md", "changed\n");
-	assert.deepEqual(await new Committer(dir).commit(), { kind: "error", message: "git commit: refused by the hook" });
+	const committer = new Committer(dir);
+	assert.deepEqual(await committer.commit(), { kind: "error", message: "git commit: refused by the hook" });
 	assert.equal(commitCount(dir), 1);
+	// The plugin's own staging is taken back, the edit itself is kept.
+	assert.equal(git(dir, "status", "--porcelain"), " M note.md");
+
+	// Later edits are part of the first commit that works again.
+	write(dir, "note.md", "changed twice\n");
+	write(dir, "new.md", "new\n");
+	rmSync(hook);
+	assert.equal((await committer.commit()).kind, "committed");
+	assert.equal(git(dir, "show", "HEAD:note.md"), "changed twice");
+	assert.equal(git(dir, "status", "--porcelain"), "");
+	remove(dir);
+});
+
+test("a refused commit of the user's own staging leaves that staging alone", async () => {
+	const dir = repo();
+	const hook = join(dir, ".git", "hooks", "pre-commit");
+	mkdirSync(join(dir, ".git", "hooks"), { recursive: true });
+	writeFileSync(hook, "#!/bin/sh\nexit 1\n");
+	chmodSync(hook, 0o755);
+	write(dir, "note.md", "staged\n");
+	git(dir, "add", "note.md");
+	write(dir, "other.md", "not staged\n");
+	assert.equal((await new Committer(dir).commit()).kind, "error");
+	assert.equal(git(dir, "status", "--porcelain"), "M  note.md\n M other.md");
+	remove(dir);
+});
+
+test("a lock that appears while Git works counts as skipped, not as an error", async () => {
+	const dir = repo();
+	write(dir, "note.md", "changed\n");
+	const shim = `${dir}-busy.sh`;
+	writeFileSync(shim, `#!/bin/sh\nif [ "$1" = add ]; then echo "fatal: Unable to create '$PWD/.git/index.lock': File exists." >&2; exit 128; fi\nexec git "$@"\n`);
+	chmodSync(shim, 0o755);
+	assert.deepEqual(await new Committer(dir, shim).commit(), { kind: "skipped", reason: "another Git process is running" });
+	assert.equal(commitCount(dir), 1);
+	remove(dir, shim);
+});
+
+test("a repository Git refuses to open keeps Git's own reason", async () => {
+	const dir = repo();
+	writeFileSync(join(dir, ".git", "config"), "[broken\n");
+	const outcome = await new Committer(dir).commit();
+	assert.equal(outcome.kind, "error");
+	assert.notEqual(outcome.kind === "error" && outcome.message, "Not a Git repository");
+	assert.match(outcome.kind === "error" ? outcome.message : "", /config/);
+	remove(dir);
+});
+
+test("several commits being cherry-picked: skipped between the steps too", async () => {
+	const dir = conflictRepo();
+	git(dir, "checkout", "--quiet", "side");
+	write(dir, "other.md", "side again\n");
+	git(dir, "commit", "--quiet", "--all", "--message", "side again");
+	git(dir, "checkout", "--quiet", "main");
+	gitFails(dir, "cherry-pick", "main~1..side");
+	write(dir, "note.md", "resolved\n");
+	git(dir, "add", "note.md");
+	git(dir, "-c", "core.editor=true", "commit", "--quiet", "--no-edit");
+	assert.equal(existsSync(join(dir, ".git", "CHERRY_PICK_HEAD")), false);
+	assert.equal(existsSync(join(dir, ".git", "sequencer")), true, "the test did not leave a sequence open");
+	write(dir, "untracked.md", "new\n");
+	const count = commitCount(dir);
+	assert.deepEqual(await new Committer(dir).commit(), { kind: "skipped", reason: "cherry-pick or revert in progress" });
+	assert.equal(commitCount(dir), count);
+	remove(dir);
+});
+
+test("edits inside a nested repository cannot be staged: no commit and no error", async () => {
+	const dir = repo();
+	const nested = join(dir, "nested");
+	mkdirSync(nested);
+	git(nested, "init", "--quiet", "--initial-branch=main");
+	git(nested, "config", "user.name", "Test Person");
+	git(nested, "config", "user.email", "test@example.invalid");
+	write(nested, "inner.md", "first\n");
+	git(nested, "add", "--all");
+	git(nested, "commit", "--quiet", "--message", "inner");
+	const committer = new Committer(dir);
+	assert.equal((await committer.commit()).kind, "committed");
+	write(nested, "inner.md", "edited\n");
+	assert.notEqual(git(dir, "status", "--porcelain"), "");
+	assert.deepEqual(await committer.commit(), { kind: "nothing" });
+	assert.equal(commitCount(dir), 2);
 	remove(dir);
 });
 
@@ -271,4 +355,7 @@ test("status output is read per record, renames included", () => {
 	assert.deepEqual(summarizeStatus("R  new.md\0old.md\0 M M  odd name.md\0"), { changed: 2, staged: 1, conflicted: false });
 	assert.deepEqual(summarizeStatus("M  a.md\0AM b.md\0D  c.md\0"), { changed: 3, staged: 3, conflicted: false });
 	assert.deepEqual(summarizeStatus("UU a.md\0AA b.md\0"), { changed: 2, staged: 0, conflicted: true });
+	// A rename seen in the working tree only: the old path is not a record.
+	assert.deepEqual(summarizeStatus(" R Renamed.md\0Untitled.md\0"), { changed: 1, staged: 0, conflicted: false });
+	assert.deepEqual(summarizeStatus(" C Copy.md\0AA.md\0?? new.md\0"), { changed: 2, staged: 0, conflicted: false });
 });

@@ -25,6 +25,8 @@ const MARKERS: readonly (readonly [string, string])[] = [
 	["rebase-apply", "rebase in progress"],
 	["CHERRY_PICK_HEAD", "cherry-pick in progress"],
 	["REVERT_HEAD", "revert in progress"],
+	// Between the steps of a cherry-pick or revert of several commits.
+	["sequencer", "cherry-pick or revert in progress"],
 	["BISECT_LOG", "bisect in progress"],
 ];
 
@@ -47,8 +49,8 @@ export function summarizeStatus(output: string): StatusSummary {
 		summary.changed++;
 		if (index === "U" || tree === "U" || pair === "AA" || pair === "DD") summary.conflicted = true;
 		else if (index !== " " && index !== "?" && index !== "!") summary.staged++;
-		// A rename or copy is followed by a record with the old path.
-		if (index === "R" || index === "C") i++;
+		// A rename or copy, in either column, is followed by a record with the old path.
+		if (index === "R" || index === "C" || tree === "R" || tree === "C") i++;
 	}
 	return summary;
 }
@@ -128,7 +130,12 @@ export class Committer {
 	/** The Git directory, after checking that the vault is the top folder of a repository. */
 	private async gitDir(): Promise<string> {
 		const found = await this.git("rev-parse", ["--show-toplevel", "--absolute-git-dir"], [128]);
-		if (found.code !== 0) throw new Failure("Not a Git repository");
+		if (found.code !== 0) {
+			// Git has more reasons to refuse than "no repository": an owner it does not
+			// trust, a broken configuration. Those keep Git's own words.
+			const detail = firstLine(found.stderr);
+			throw new Failure(/not a git repository/i.test(detail) || detail === "" ? "Not a Git repository" : detail);
+		}
 		const [top = "", gitDir = ""] = found.stdout.split("\n");
 		// Staging everything is only safe when "everything" is the vault itself.
 		if ((await realpath(top)) !== (await realpath(this.dir))) {
@@ -137,18 +144,25 @@ export class Committer {
 		return gitDir;
 	}
 
-	private async round(now: () => Date): Promise<Outcome> {
-		const gitDir = await this.gitDir();
+	private async blocker(gitDir: string): Promise<void> {
 		for (const [name, reason] of MARKERS) {
 			if (await exists(join(gitDir, name))) throw new Skip(reason);
 		}
+	}
+
+	private async round(now: () => Date): Promise<Outcome> {
+		const gitDir = await this.gitDir();
+		await this.blocker(gitDir);
 
 		// The one status call of the round: the whole tree at once, never per file.
 		const status = summarizeStatus((await this.git("status", ["--porcelain=v1", "-z"])).stdout);
 		if (status.changed === 0) return { kind: "nothing" };
 		if (status.conflicted) throw new Skip("unresolved conflicts");
 
-		if (status.staged === 0) {
+		// Status can take seconds in a large vault: look again before writing.
+		await this.blocker(gitDir);
+		const stageAll = status.staged === 0;
+		if (stageAll) {
 			await this.git("add", ["--all"]);
 			// Changes that Git cannot stage (a nested repository with edits) leave the index as it was.
 			const staged = await this.git("diff", ["--cached", "--quiet"], [1]);
@@ -157,7 +171,16 @@ export class Committer {
 
 		const at = now();
 		const message = commitMessage(at);
-		await this.git("commit", ["--quiet", "--message", message]);
+		try {
+			await this.blocker(gitDir);
+			await this.git("commit", ["--quiet", "--message", message]);
+		} catch (error) {
+			// Take our own staging back, or the next round would mistake it for the
+			// user's and commit a stale snapshot. The index was equal to the last
+			// commit before `add`, so this restores it; the files are not touched.
+			if (stageAll) await this.git("reset", ["--quiet"]).catch(() => undefined);
+			throw error;
+		}
 		const hash = (await this.git("rev-parse", ["--short", "HEAD"])).stdout.trim();
 		return { kind: "committed", hash, message, at };
 	}

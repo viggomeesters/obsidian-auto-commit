@@ -24,16 +24,24 @@ test("only git.ts starts a process, and without a shell", () => {
 	for (const { name, text } of sources) {
 		if (name !== "git.ts") assert.doesNotMatch(text, /child_process/, name);
 		assert.doesNotMatch(text, /\b(exec|execSync|spawn|spawnSync|fork)\s*\(|shell\s*:/, name);
+		assert.doesNotMatch(text, /--hard|--force|clean/, name);
 	}
 });
 
 test("the allowed Git commands are local ones, and others are refused", async () => {
-	assert.deepEqual([...GIT_COMMANDS], ["rev-parse", "status", "add", "diff", "commit", "log"]);
+	assert.deepEqual([...GIT_COMMANDS], ["rev-parse", "status", "add", "diff", "commit", "reset", "log"]);
 	const dir = repo();
 	for (const command of ["push", "pull", "fetch"]) {
 		await assert.rejects(runGit("git", dir, command as GitCommand), /not allowed/);
 	}
 	remove(dir);
+});
+
+test("the interval is five minutes and the plugin sets no hotkey", () => {
+	const main = sources.find((source) => source.name === "main.ts")?.text ?? "";
+	assert.match(main, /const INTERVAL_MS = 5 \* 60 \* 1000;/);
+	assert.match(main, /window\.setInterval\(\(\) => void this\.run\(false\), INTERVAL_MS\)/);
+	assert.doesNotMatch(main, /hotkeys/i);
 });
 
 test("the plugin has no runtime dependencies", () => {

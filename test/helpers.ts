@@ -35,8 +35,13 @@ export function write(dir: string, path: string, text: string): void {
 	writeFileSync(join(dir, path), text);
 }
 
+// Everything a test makes lives in one folder per run, removed when the run
+// ends, also after a failing test.
+const run = realpathSync(mkdtempSync(join(cache, "run-")));
+process.on("exit", () => rmSync(run, { recursive: true, force: true }));
+
 export function emptyDir(): string {
-	return realpathSync(mkdtempSync(join(cache, "repo-")));
+	return mkdtempSync(join(run, "repo-"));
 }
 
 /** A repository with one commit: `note.md` and `other.md`. */

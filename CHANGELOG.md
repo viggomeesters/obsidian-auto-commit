@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - A commit of the vault every five minutes, with the message `vault backup: YYYY-MM-DD HH:mm:ss` in local time, only when something changed (#1).
 - The command **Commit changes** (`auto-commit:commit`) to commit at once (#1).
-- The last commit, a skipped round or an error in the status bar; errors also as a notice (#1).
+- The last commit, a skipped round or an error in the status bar; errors also as a notice, at startup too (#1).
 - What is already staged is committed as it is; with nothing staged, all changes are staged and committed (#1).
 - A round is skipped while another Git operation is going on: an `index.lock`, a merge, rebase, cherry-pick, revert or bisect (#1).
+- A commit that Git refuses leaves no staging of the plugin behind (#1).

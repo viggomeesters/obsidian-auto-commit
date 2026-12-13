@@ -3,7 +3,7 @@
 // nothing in this plugin can send or receive commits.
 import { execFile } from "node:child_process";
 
-export const GIT_COMMANDS = ["rev-parse", "status", "add", "diff", "commit", "log"] as const;
+export const GIT_COMMANDS = ["rev-parse", "status", "add", "diff", "commit", "reset", "log"] as const;
 export type GitCommand = (typeof GIT_COMMANDS)[number];
 
 /** Long enough for a first `status` or `add` in a vault of 100,000 files. */
@@ -29,6 +29,7 @@ export class GitError extends Error {
 export interface GitOutput {
 	code: number;
 	stdout: string;
+	stderr: string;
 }
 
 /**
@@ -56,18 +57,19 @@ export function runGit(
 				timeout: TIMEOUT_MS,
 				windowsHide: true,
 				// No optional index refresh by `status` (it would take the index lock
-				// another Git process may want) and never a prompt in a terminal.
-				env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0" },
+				// another Git process may want), never a prompt in a terminal, and
+				// Git's messages in English so they can be recognised.
+				env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0", LANGUAGE: "en" },
 			},
 			(error, stdout, stderr) => {
 				if (!error) {
-					resolve({ code: 0, stdout });
+					resolve({ code: 0, stdout, stderr });
 				} else if (error.code === "ENOENT") {
 					reject(new GitError("not-found", command, null, ""));
 				} else if (error.killed) {
 					reject(new GitError("timeout", command, null, stderr));
 				} else if (typeof error.code === "number" && accept.includes(error.code)) {
-					resolve({ code: error.code, stdout });
+					resolve({ code: error.code, stdout, stderr });
 				} else {
 					reject(new GitError("failed", command, typeof error.code === "number" ? error.code : null, stderr));
 				}

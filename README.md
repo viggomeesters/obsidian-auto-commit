@@ -1,0 +1,53 @@
+# Auto Commit
+
+Your vault, saved to Git every five minutes. Nothing leaves your computer.
+
+![A small Obsidian window with a daily note open; the status bar at the bottom reads "Last commit" with the time of the latest backup](docs/images/status-bar-dark.png)
+
+> Version 0.1.0, not released yet: install it from source (below). Desktop only; tested on Linux.
+
+## See it
+
+![The same window after the command was used: a notice in the top corner says "Committed" with the short code of the new commit](docs/images/committed-dark.png)
+
+Run **Commit changes** when you do not want to wait for the next round. The notice names the new commit.
+
+![The same window in a light theme, the status bar reading "Commit skipped: merge in progress"](docs/images/skipped-light.png)
+
+While you are in the middle of a merge or another Git job, the plugin waits and says so.
+
+## Who it is for
+
+You keep your vault in a Git repository as a safety net: a history you can go back to when a note is lost or an edit went wrong. You want that history to grow by itself while you write, and you do not want a plugin that also syncs, pulls or shows panels you never open.
+
+- **It just happens.** Every five minutes your changes become a commit named `vault backup: 2026-12-13 14:05:02`. No changes, no commit.
+- **It stays out of your way.** When you staged files yourself, it commits exactly those. When Git is busy with something else, it waits for the next round.
+- **It stays local.** It never pushes, pulls or fetches. What you do with a remote is up to you.
+
+## Get started
+
+Your vault folder has to be a Git repository already (`git init` in the vault folder) and `git` has to be installed.
+
+1. Build the plugin: `npm ci && npm run build`.
+2. Copy `main.js` and `manifest.json` to `<your vault>/.obsidian/plugins/auto-commit/`.
+3. Turn on **Auto Commit** under *Settings → Community plugins*. The status bar shows the last commit.
+
+There is nothing to set up. To commit with a key, give the command **Auto Commit: Commit changes** a hotkey under *Settings → Hotkeys*; its id is `auto-commit:commit`. The plugin sets no hotkey of its own.
+
+## Under the hood
+
+Each round asks Git once what changed in the whole vault and commits it; all of that happens in the background, also in a vault with a hundred thousand files.
+
+**What gets committed.** If something is already staged, exactly that is committed and nothing is added to it. If nothing is staged, every change is staged and committed. If a `.git/index.lock` exists, or a merge, rebase, cherry-pick, revert or bisect is in progress, the round is skipped; the plugin never removes a lock.
+
+- [How it works: the Git calls, what is committed, when a round is skipped, every message and the limits](docs/how-it-works.md)
+- [Development](CONTRIBUTING.md)
+- [Making the screenshots again](docs/screenshots.md)
+
+## Status and privacy
+
+Version 0.1.0 is the first version and has no release yet; see the [changelog](CHANGELOG.md). There is no history or diff view: use a Git tool of your choice for that.
+
+No network access and no telemetry. The plugin runs the `git` program on your computer in the vault folder, with a fixed list of local commands and no shell.
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)

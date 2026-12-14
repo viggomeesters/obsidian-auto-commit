@@ -1,6 +1,6 @@
 ![Auto Commit, a plugin for Obsidian: your vault, saved to Git every five minutes. Nothing leaves your computer. A timeline of backups five minutes apart ends in the status bar text "Last commit 14:15".](docs/images/hero.svg)
 
-**[Get started](#get-started)** · A plugin for Obsidian · Version 0.1.0, not released yet: install it from source · Desktop only, tested on Linux
+**[Get started](#get-started)** · A plugin for Obsidian · Version 0.1.0, not released yet: install it from source · Needs Obsidian 1.15.1 or later · Desktop only, tested on Linux
 
 ## See it
 
@@ -26,7 +26,7 @@ You keep your vault in a Git repository as a safety net: a history you can go ba
 
 ## Get started
 
-Your vault folder has to be a Git repository already (`git init` in the vault folder) and `git` has to be installed.
+Your vault folder has to be a Git repository already (`git init` in the vault folder) and `git` has to be installed. The plugin needs Obsidian 1.15.1 or later, the version it was tested on.
 
 1. Build the plugin: `npm ci && npm run build`.
 2. Copy `main.js` and `manifest.json` to `<your vault>/.obsidian/plugins/auto-commit/`.

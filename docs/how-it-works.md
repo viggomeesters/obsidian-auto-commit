@@ -62,7 +62,7 @@ The time has a date in front when the last commit was not today. Errors include 
 
 ## Limits
 
-- Desktop only. The plugin runs the `git` program found on the `PATH` that Obsidian got from the system.
+- Desktop only, Obsidian 1.15.1 or later: that is the version the plugin was tested on; older versions are not supported. The plugin runs the `git` program found on the `PATH` that Obsidian got from the system.
 - The vault folder must be the top folder of the repository, so that "stage everything" can never reach files outside the vault.
 - The interval, the message and the date format are fixed. There are no settings.
 - No push, pull or fetch, no history and no diff view. `src/git.ts` allows only `rev-parse`, `status`, `add`, `diff`, `commit`, `reset` and `log`; tests pin that list and fail when the source names a command that talks to another repository.

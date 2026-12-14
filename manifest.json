@@ -2,7 +2,7 @@
   "id": "auto-commit",
   "name": "Auto Commit",
   "version": "0.1.0",
-  "minAppVersion": "1.8.7",
+  "minAppVersion": "1.15.1",
   "description": "Commit your vault to Git every five minutes, and on demand. It never pushes or pulls.",
   "author": "viggomeesters",
   "authorUrl": "https://github.com/viggomeesters",

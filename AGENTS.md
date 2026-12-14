@@ -10,4 +10,4 @@
 - The commit logic lives in `src/commit.ts` and `src/report.ts`, free of Obsidian, and is tested in `test/` against real temporary repositories under `~/.cache/obsidian-auto-commit/test/`. See `docs/how-it-works.md`.
 - UI text in English. No network access, no telemetry.
 - Work goes Issue → branch → pull request → merge. GitHub Actions is not in use: merge on a green local `./scripts/check.sh` and say so in the pull request. Add no workflows.
-- Releases and the community submission only on the maintainer's instruction: `RELEASING.md`.
+- Releases and the community submission only on the maintainer's instruction, with `scripts/release-local.sh`: `RELEASING.md`. A published version is never replaced.

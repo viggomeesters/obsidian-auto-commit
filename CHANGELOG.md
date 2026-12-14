@@ -13,3 +13,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - A round is skipped while another Git operation is going on: an `index.lock`, a merge, rebase, cherry-pick, revert or bisect (#1).
 - A commit that Git refuses leaves no staging of the plugin behind (#1).
 - Large vaults: staging may take up to an hour, so the first commit of a vault of 190,000 files can finish, and a round that takes longer than three seconds shows "Committing…" in the status bar (#3).
+
+### Changed
+
+- The plugin needs Obsidian 1.15.1 or later, the version it was tested on (#5).

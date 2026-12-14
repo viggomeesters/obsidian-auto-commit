@@ -11,6 +11,8 @@ npm ci
 ./scripts/check.sh
 ```
 
+To try a build, run `npm run build` and copy `main.js` and `manifest.json` to `<a test vault>/.obsidian/plugins/auto-commit/`.
+
 Enable the pre-push hook once per clone so the check runs before every push:
 
 ```bash

@@ -1,6 +1,6 @@
 ![Auto Commit, a plugin for Obsidian: your vault, saved to Git every five minutes. Nothing leaves your computer. A timeline of backups five minutes apart ends in the status bar text "Last commit 14:15".](docs/images/hero.svg)
 
-**[Get started](#get-started)** · A plugin for Obsidian · Version 0.1.0, not released yet: install it from source · Needs Obsidian 1.15.1 or later · Desktop only, tested on Linux
+**[Get started](#get-started)** · A plugin for Obsidian · [Version 0.1.0](https://github.com/viggomeesters/obsidian-auto-commit/releases/latest) · Needs Obsidian 1.15.1 or later · Desktop only, tested on Linux
 
 ## See it
 
@@ -28,8 +28,8 @@ You keep your vault in a Git repository as a safety net: a history you can go ba
 
 Your vault folder has to be a Git repository already (`git init` in the vault folder) and `git` has to be installed. The plugin needs Obsidian 1.15.1 or later, the version it was tested on.
 
-1. Build the plugin: `npm ci && npm run build`.
-2. Copy `main.js` and `manifest.json` to `<your vault>/.obsidian/plugins/auto-commit/`.
+1. Download `main.js` and `manifest.json` from the [latest release](https://github.com/viggomeesters/obsidian-auto-commit/releases/latest).
+2. Put both in a new folder `<your vault>/.obsidian/plugins/auto-commit/`.
 3. Turn on **Auto Commit** under *Settings → Community plugins*. The status bar shows the last commit.
 
 There is nothing to set up. To commit with a key, give the command **Auto Commit: Commit changes** a hotkey under *Settings → Hotkeys*; its id is `auto-commit:commit`. The plugin sets no hotkey of its own.
@@ -46,7 +46,7 @@ Each round asks Git once what changed in the whole vault and commits it; all of 
 
 ## Status and privacy
 
-Version 0.1.0 is the first version and has no release yet; see the [changelog](CHANGELOG.md). The plugin has no history or diff view.
+Version 0.1.0 is the first release; see the [changelog](CHANGELOG.md). It is not in Obsidian's community plugin list: you install it by hand, and updates do not arrive by themselves. The plugin has no history or diff view.
 
 No network access and no telemetry. The plugin runs the `git` program on your computer in the vault folder, with a fixed list of local commands and no shell.
 

@@ -1,6 +1,6 @@
-![Auto Commit: your vault, saved to Git every five minutes. Nothing leaves your computer. A timeline of backups five minutes apart ends in the status bar text "Last commit 14:15".](docs/images/hero.svg)
+![Auto Commit, a plugin for Obsidian: your vault, saved to Git every five minutes. Nothing leaves your computer. A timeline of backups five minutes apart ends in the status bar text "Last commit 14:15".](docs/images/hero.svg)
 
-**[Get started](#get-started)** · Version 0.1.0, not released yet: install it from source · Desktop only, tested on Linux
+**[Get started](#get-started)** · A plugin for Obsidian · Version 0.1.0, not released yet: install it from source · Desktop only, tested on Linux
 
 ## See it
 

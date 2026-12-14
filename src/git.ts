@@ -6,18 +6,20 @@ import { execFile } from "node:child_process";
 export const GIT_COMMANDS = ["rev-parse", "status", "add", "diff", "commit", "reset", "log"] as const;
 export type GitCommand = (typeof GIT_COMMANDS)[number];
 
-/** Two minutes for a call that only reads; measured at 0.3 seconds in a vault of 190,000 files. */
-const READ_TIMEOUT_MS = 120_000;
+/** Two minutes for most calls; `status` was measured at 0.4 to 1.1 seconds in a vault of 190,000 files. */
+const TIMEOUT_MS = 120_000;
 /**
- * An hour for a call that writes. The first commit of a large vault stages
- * every file, which takes minutes; stopping Git there would mean the first
- * backup never gets made.
+ * The first commit of a large vault stages every file, which was measured at
+ * over two minutes; stopping Git there would mean the first backup never gets
+ * made. So staging gets an hour. The commit itself took under two seconds, and
+ * gets ten minutes for the hooks of the repository.
  */
-const WRITE_TIMEOUT_MS = 3_600_000;
-const WRITES: readonly GitCommand[] = ["add", "commit"];
+const ADD_TIMEOUT_MS = 3_600_000;
+const COMMIT_TIMEOUT_MS = 600_000;
 
 export function timeoutFor(command: GitCommand): number {
-	return WRITES.includes(command) ? WRITE_TIMEOUT_MS : READ_TIMEOUT_MS;
+	if (command === "add") return ADD_TIMEOUT_MS;
+	return command === "commit" ? COMMIT_TIMEOUT_MS : TIMEOUT_MS;
 }
 
 export type GitFailure = "not-found" | "timeout" | "failed";

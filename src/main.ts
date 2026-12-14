@@ -4,6 +4,8 @@ import { lastCommitText, report } from "./report.ts";
 import type { Report, Shown } from "./report.ts";
 
 const INTERVAL_MS = 5 * 60 * 1000;
+/** A round that is still running after this long says so in the status bar. */
+const SLOW_MS = 3000;
 
 export default class AutoCommitPlugin extends Plugin {
 	private committer: Committer | null = null;
@@ -46,7 +48,18 @@ export default class AutoCommitPlugin extends Plugin {
 
 	private async run(manual: boolean): Promise<void> {
 		if (!this.committer) return;
-		const outcome = await this.committer.commit();
+		if (this.committer.busy) {
+			this.show(report({ kind: "busy" }, manual, this.shown, new Date()));
+			return;
+		}
+		// The first commit of a large vault takes minutes.
+		const slow = window.setTimeout(() => this.statusEl?.setText("Committing…"), SLOW_MS);
+		let outcome;
+		try {
+			outcome = await this.committer.commit();
+		} finally {
+			window.clearTimeout(slow);
+		}
 		this.reported = true;
 		this.show(report(outcome, manual, this.shown, new Date()));
 	}

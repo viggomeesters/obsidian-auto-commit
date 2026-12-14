@@ -8,11 +8,11 @@ The images in `docs/images/` are captures of the running plugin in a throwaway v
 | `committed-dark.png` | The notice after the command **Commit changes** |
 | `skipped-light.png` | The status bar during a merge, default light theme |
 
-`hero.svg` is the one designed image: drawn by hand, not a capture. Its text is the promise of the README; change both together and look at the result with `google-chrome --headless --screenshot --window-size=1280,640 docs/images/hero.svg`.
+`hero.svg` is the one designed image: drawn by hand, not a capture. Its text is the promise of the README; change both together and look at the result with `google-chrome-stable --headless --window-size=1280,640 --screenshot=$HOME/.cache/obsidian-auto-commit/hero.png docs/images/hero.svg`.
 
 ## Make them again
 
-1. Create a vault with a few made-up notes, run `git init` in it and make a first commit. Build the plugin, copy `main.js` and `manifest.json` into the vault's `.obsidian/plugins/auto-commit/` and enable it.
+1. Create a vault with a few made-up notes, run `git init` in it and make a first commit. Build the plugin, copy `main.js` and `manifest.json` into the vault's `.obsidian/plugins/auto-commit/` and enable it. Turn the core plugin Sync off, so its status bar icon is not in the picture.
 2. Start Obsidian on that vault with a DevTools port, for example `obsidian --user-data-dir=<empty folder> --remote-debugging-port=9451`, and open a note.
 3. Bring the vault in the state to show (commit, or start a merge that conflicts and run the command) and capture:
 

@@ -56,6 +56,7 @@ Two rounds never run at the same time. The command during a running round answer
 | No changes, command | Last commit 14:05 | No changes to commit |
 | Skipped | Commit skipped: … | only for the command |
 | Error | Commit failed: … | yes; the same error from the timer only once in a row |
+| A round that runs longer than three seconds | Committing… | none; the command meanwhile answers "A commit is already running" |
 
 The time has a date in front when the last commit was not today. Errors include "Not a Git repository", "The vault is not the top folder of a Git repository", "Git not found" and whatever Git itself reports, for example a hook that refuses the commit.
 
@@ -65,7 +66,8 @@ The time has a date in front when the last commit was not today. Errors include 
 - The vault folder must be the top folder of the repository, so that "stage everything" can never reach files outside the vault.
 - The interval, the message and the date format are fixed. There are no settings.
 - No push, pull or fetch, no history and no diff view. `src/git.ts` allows only `rev-parse`, `status`, `add`, `diff`, `commit`, `reset` and `log`; tests pin that list and fail when the source names a command that talks to another repository.
-- A Git call that only reads is stopped after two minutes and reported as an error; staging and committing get an hour, because the first commit of a large vault takes minutes (see below). On Windows a stopped Git can leave `index.lock` behind, which you then remove yourself. Not tested on Windows or macOS.
+- A Git call that takes too long is stopped and reported as an error: staging after an hour, the commit after ten minutes, every other call after two minutes. Staging gets that long because the first commit of a large vault takes minutes (see below). On Windows a stopped Git can leave `index.lock` behind, which you then remove yourself. Not tested on Windows or macOS.
+- When Git refuses the first commit of a large vault (no name and email set, or a hook that says no), the staging is taken back and the next round stages everything again, which takes minutes each time. Solve the refusal first; the status bar names it.
 - One file that Git cannot stage (unreadable, or a folder with a fresh `git init` and no commits) makes `git add` fail, and nothing is committed until that is solved. The status bar says so every round; the notice comes once.
 - A folder inside the vault that is a Git repository of its own is recorded as a pointer to its current commit, as Git does; edits inside it are not part of the vault's backups.
 - On a detached HEAD the plugin commits as usual. Those commits belong to no branch.
@@ -82,7 +84,7 @@ Measured on 14 December 2026 with the plugin's own code on a copy of a real vaul
 | No changes, 2,000 files with a new timestamp | 1.0 to 1.1 s | 1.0 to 1.1 s | not run | not run |
 
 - The round you get every five minutes costs about 0.4 seconds, a round with a handful of changes about a second. Both are far from the limit of two minutes for a reading call.
-- The first commit of a vault without history is the only slow one, and it is why staging and committing get an hour instead of two minutes: with two minutes it was stopped before it finished.
+- The first commit of a vault without history is the only slow one, and it is why staging gets an hour instead of two minutes: with two minutes it was stopped before it finished. The status bar says "Committing…" meanwhile.
 - Files with a new timestamp and the same content keep costing extra every round until the next commit, as described under "One round".
 
 In Obsidian 1.15.1 on the same copy (101,442 files in Obsidian's index, only this plugin enabled) a timer of 10 ms ran in the window during the rounds. Its longest delay was 20 ms while idle, 38 to 82 ms in rounds without changes and 150 ms once in a round that committed: no freeze you would notice.

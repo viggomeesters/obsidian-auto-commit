@@ -6,4 +6,4 @@ In short: be kind and patient, assume good intent, keep criticism about the work
 
 ## Reporting
 
-Report unacceptable behaviour privately to the maintainer, through the contact on the maintainer's GitHub profile, or with GitHub's **Report content** option on the comment or issue. Reports are handled confidentially. The maintainer may remove comments, issues or pull requests that break this code and may block people who keep doing so.
+Report unacceptable behaviour with GitHub's **Report content** option on the comment or issue, or privately to the maintainer through the contact on the maintainer's GitHub profile. Reports are handled confidentially. The maintainer may remove comments, issues or pull requests that break this code and may block people who keep doing so.

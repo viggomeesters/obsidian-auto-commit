@@ -16,7 +16,7 @@ body:
       placeholder: |
         1. In the vault folder, run …
         2. Run the command Commit changes
-  - type: input
+  - type: textarea
     id: version
     attributes:
       label: Versions

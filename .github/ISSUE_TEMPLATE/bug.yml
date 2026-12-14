@@ -1,0 +1,25 @@
+name: Bug
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead, including the text in the status bar or the notice. Use invented names; do not paste private notes or file names.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. In the vault folder, run …
+        2. Run the command Commit changes
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Plugin version (Settings → Community plugins), Obsidian version, operating system and the output of `git --version`.
+    validations:
+      required: true

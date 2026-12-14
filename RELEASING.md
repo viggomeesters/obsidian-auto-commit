@@ -13,4 +13,4 @@ There is no build attestation. A published version stays as it is; a fix gets a 
 
 ## Community plugins
 
-Submitting to the community directory is a separate decision of the maintainer. The repository is private, and the id `auto-commit` has to be free at that time.
+Submitting to the community directory is a separate decision of the maintainer, after `./scripts/check.sh --release` is green for a release and the id `auto-commit` is still free.

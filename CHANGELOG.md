@@ -12,3 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - What is already staged is committed as it is; with nothing staged, all changes are staged and committed (#1).
 - A round is skipped while another Git operation is going on: an `index.lock`, a merge, rebase, cherry-pick, revert or bisect (#1).
 - A commit that Git refuses leaves no staging of the plugin behind (#1).
+
+### Changed
+
+- Staging and committing may take up to an hour instead of two minutes, so the first commit of a large vault can finish; measured on a vault of 190,000 files (#3).

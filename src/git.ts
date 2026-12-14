@@ -6,8 +6,19 @@ import { execFile } from "node:child_process";
 export const GIT_COMMANDS = ["rev-parse", "status", "add", "diff", "commit", "reset", "log"] as const;
 export type GitCommand = (typeof GIT_COMMANDS)[number];
 
-/** Long enough for a first `status` or `add` in a vault of 100,000 files. */
-const TIMEOUT_MS = 120_000;
+/** Two minutes for a call that only reads; measured at 0.3 seconds in a vault of 190,000 files. */
+const READ_TIMEOUT_MS = 120_000;
+/**
+ * An hour for a call that writes. The first commit of a large vault stages
+ * every file, which takes minutes; stopping Git there would mean the first
+ * backup never gets made.
+ */
+const WRITE_TIMEOUT_MS = 3_600_000;
+const WRITES: readonly GitCommand[] = ["add", "commit"];
+
+export function timeoutFor(command: GitCommand): number {
+	return WRITES.includes(command) ? WRITE_TIMEOUT_MS : READ_TIMEOUT_MS;
+}
 
 export type GitFailure = "not-found" | "timeout" | "failed";
 
@@ -54,7 +65,7 @@ export function runGit(
 				cwd,
 				encoding: "utf8",
 				maxBuffer: Infinity,
-				timeout: TIMEOUT_MS,
+				timeout: timeoutFor(command),
 				windowsHide: true,
 				// No optional index refresh by `status` (it would take the index lock
 				// another Git process may want), never a prompt in a terminal, and

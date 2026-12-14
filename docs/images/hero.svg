@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="t d">
+  <title id="t">Auto Commit</title>
+  <desc id="d">Your vault, saved to Git every five minutes. A timeline of backups five minutes apart ends in the status bar text "Last commit 14:15".</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1d2a"/>
+      <stop offset="1" stop-color="#11121a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" rx="28" fill="url(#bg)"/>
+
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="88" y="150" font-size="30" font-weight="600" fill="#a78bfa" letter-spacing="1">AUTO COMMIT</text>
+    <text x="88" y="238" font-size="64" font-weight="700" fill="#f4f4f8">Your vault, saved to Git</text>
+    <text x="88" y="316" font-size="64" font-weight="700" fill="#f4f4f8">every five minutes.</text>
+    <text x="88" y="378" font-size="30" fill="#a9adc1">Nothing leaves your computer.</text>
+  </g>
+
+  <!-- the backups, five minutes apart -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24">
+    <line x1="856" y1="120" x2="856" y2="420" stroke="#3a3d52" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#6f7390">
+      <circle cx="856" cy="140" r="9" fill="#3a3d52"/>
+      <text x="888" y="148">vault backup: 14:00:02</text>
+      <circle cx="856" cy="230" r="9" fill="#3a3d52"/>
+      <text x="888" y="238">vault backup: 14:05:02</text>
+      <circle cx="856" cy="320" r="9" fill="#3a3d52"/>
+      <text x="888" y="328">vault backup: 14:10:02</text>
+    </g>
+    <circle cx="856" cy="410" r="18" fill="#a78bfa" opacity="0.25"/>
+    <circle cx="856" cy="410" r="10" fill="#a78bfa"/>
+    <text x="888" y="418" fill="#f4f4f8">vault backup: 14:15:02</text>
+  </g>
+
+  <!-- the status bar of the app -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24">
+    <path d="M0 548 H1280 V612 a28 28 0 0 1 -28 28 H28 a28 28 0 0 1 -28 -28 Z" fill="#0c0d13"/>
+    <rect x="0" y="548" width="1280" height="2" fill="#2a2c3c"/>
+    <text x="88" y="604" fill="#6f7390">0 backlinks</text>
+    <text x="262" y="604" fill="#6f7390">12 words</text>
+    <text x="1192" y="604" fill="#d7d9e6" text-anchor="end">Last commit 14:15</text>
+  </g>
+</svg>

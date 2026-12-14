@@ -6,7 +6,7 @@ The plugin has no release yet. Once it has, only the latest release is supported
 
 ## Reporting a vulnerability
 
-Do not open a public issue for a security problem. Report it privately to the maintainer through the contact options on the [GitHub profile](https://github.com/viggomeesters). You get a reply within a week.
+Do not open a public issue for a security problem. Report it privately through GitHub's **Report a vulnerability** button on the repository's [Security tab](https://github.com/viggomeesters/obsidian-auto-commit/security/advisories/new). You get a reply within a week.
 
 ## What the plugin does on your computer
 

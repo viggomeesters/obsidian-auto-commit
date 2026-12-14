@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Committer } from "../src/commit.ts";
-import { GIT_COMMANDS, runGit } from "../src/git.ts";
+import { GIT_COMMANDS, runGit, timeoutFor } from "../src/git.ts";
 import type { GitCommand } from "../src/git.ts";
 import { git, remove, repo, write } from "./helpers.ts";
 
@@ -42,6 +42,13 @@ test("the interval is five minutes and the plugin sets no hotkey", () => {
 	assert.match(main, /const INTERVAL_MS = 5 \* 60 \* 1000;/);
 	assert.match(main, /window\.setInterval\(\(\) => void this\.run\(false\), INTERVAL_MS\)/);
 	assert.doesNotMatch(main, /hotkeys/i);
+});
+
+test("staging and committing get an hour, every other call two minutes", () => {
+	// Measured: the first commit of a 16 GB vault needs minutes for `add`.
+	for (const command of GIT_COMMANDS) {
+		assert.equal(timeoutFor(command), command === "add" || command === "commit" ? 3_600_000 : 120_000, command);
+	}
 });
 
 test("the plugin has no runtime dependencies", () => {

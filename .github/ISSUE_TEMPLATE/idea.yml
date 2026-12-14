@@ -1,0 +1,18 @@
+name: Idea
+description: Something the plugin could do better at its one job
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: The plugin does one thing and has no settings, on purpose. Proposals for settings, views or anything that talks to another repository will be declined.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help

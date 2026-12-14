@@ -97,6 +97,11 @@ export class Committer {
 		this.binary = binary;
 	}
 
+	/** True while a round is running. */
+	get busy(): boolean {
+		return this.running;
+	}
+
 	/** Commits what there is to commit. Never runs twice at the same time. */
 	async commit(now: () => Date = () => new Date()): Promise<Outcome> {
 		if (this.running) return { kind: "busy" };

@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Committer } from "../src/commit.ts";
-import { GIT_COMMANDS, runGit } from "../src/git.ts";
+import { GIT_COMMANDS, runGit, timeoutFor } from "../src/git.ts";
 import type { GitCommand } from "../src/git.ts";
 import { git, remove, repo, write } from "./helpers.ts";
 
@@ -42,6 +42,20 @@ test("the interval is five minutes and the plugin sets no hotkey", () => {
 	assert.match(main, /const INTERVAL_MS = 5 \* 60 \* 1000;/);
 	assert.match(main, /window\.setInterval\(\(\) => void this\.run\(false\), INTERVAL_MS\)/);
 	assert.doesNotMatch(main, /hotkeys/i);
+	// A round that takes long says so, and the text goes away with the outcome.
+	assert.match(main, /setTimeout\(\(\) => this\.statusEl\?\.setText\("Committing…"\), SLOW_MS\)/);
+	assert.match(main, /finally \{\s*window\.clearTimeout\(slow\);/);
+});
+
+test("staging gets an hour, committing ten minutes, every other call two minutes", () => {
+	// Measured: the first commit of a 16 GB vault needs over two minutes for `add`.
+	for (const command of GIT_COMMANDS) {
+		const expected = command === "add" ? 3_600_000 : command === "commit" ? 600_000 : 120_000;
+		assert.equal(timeoutFor(command), expected, command);
+	}
+	// ...and that table is what the one call to Git uses.
+	const source = sources.find((file) => file.name === "git.ts")?.text ?? "";
+	assert.deepEqual(source.match(/\btimeout:.*/g), ["timeout: timeoutFor(command),"]);
 });
 
 test("the plugin has no runtime dependencies", () => {

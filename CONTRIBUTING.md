@@ -30,4 +30,4 @@ The tests create real Git repositories under `~/.cache/obsidian-auto-commit/test
 
 ## Screenshots
 
-The image in `docs/images/` is a real capture from a test vault with made-up notes; see [docs/screenshots.md](docs/screenshots.md) to make it again.
+The screenshots in `docs/images/` are real captures from a test vault with made-up notes, and `hero.svg` is drawn by hand; see [docs/screenshots.md](docs/screenshots.md) to make them again.

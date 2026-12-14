@@ -6,8 +6,21 @@ import { execFile } from "node:child_process";
 export const GIT_COMMANDS = ["rev-parse", "status", "add", "diff", "commit", "reset", "log"] as const;
 export type GitCommand = (typeof GIT_COMMANDS)[number];
 
-/** Long enough for a first `status` or `add` in a vault of 100,000 files. */
+/** Two minutes for most calls; `status` was measured at 0.4 to 1.1 seconds in a vault of 190,000 files. */
 const TIMEOUT_MS = 120_000;
+/**
+ * The first commit of a large vault stages every file, which was measured at
+ * over two minutes; stopping Git there would mean the first backup never gets
+ * made. So staging gets an hour. The commit itself took under two seconds, and
+ * gets ten minutes for the hooks of the repository.
+ */
+const ADD_TIMEOUT_MS = 3_600_000;
+const COMMIT_TIMEOUT_MS = 600_000;
+
+export function timeoutFor(command: GitCommand): number {
+	if (command === "add") return ADD_TIMEOUT_MS;
+	return command === "commit" ? COMMIT_TIMEOUT_MS : TIMEOUT_MS;
+}
 
 export type GitFailure = "not-found" | "timeout" | "failed";
 
@@ -54,7 +67,7 @@ export function runGit(
 				cwd,
 				encoding: "utf8",
 				maxBuffer: Infinity,
-				timeout: TIMEOUT_MS,
+				timeout: timeoutFor(command),
 				windowsHide: true,
 				// No optional index refresh by `status` (it would take the index lock
 				// another Git process may want), never a prompt in a terminal, and

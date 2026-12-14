@@ -1,12 +1,12 @@
-# Auto Commit
+![Auto Commit, a plugin for Obsidian: your vault, saved to Git every five minutes. Nothing leaves your computer. A timeline of backups five minutes apart ends in the status bar text "Last commit 14:15".](docs/images/hero.svg)
 
-Your vault, saved to Git every five minutes. Nothing leaves your computer.
+**[Get started](#get-started)** · A plugin for Obsidian · Version 0.1.0, not released yet: install it from source · Desktop only, tested on Linux
+
+## See it
 
 ![A small Obsidian window with a daily note open; the status bar at the bottom reads "Last commit" with the time of the latest backup](docs/images/status-bar-dark.png)
 
-> Version 0.1.0, not released yet: install it from source (below). Desktop only; tested on Linux.
-
-## See it
+The status bar shows when your vault was last saved.
 
 ![The same window after the command was used: a notice in the top corner says "Committed" with the short code of the new commit](docs/images/committed-dark.png)
 
@@ -46,8 +46,8 @@ Each round asks Git once what changed in the whole vault and commits it; all of 
 
 ## Status and privacy
 
-Version 0.1.0 is the first version and has no release yet; see the [changelog](CHANGELOG.md). There is no history or diff view: use a Git tool of your choice for that.
+Version 0.1.0 is the first version and has no release yet; see the [changelog](CHANGELOG.md). The plugin has no history or diff view.
 
 No network access and no telemetry. The plugin runs the `git` program on your computer in the vault folder, with a fixed list of local commands and no shell.
 
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [MIT license](LICENSE)

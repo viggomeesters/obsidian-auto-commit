@@ -4,7 +4,7 @@ The latest release is on the [releases page](https://github.com/viggomeesters/ob
 
 GitHub Actions is not in use, so a release is built locally from a clean clone of `origin/main`:
 
-1. Set the same version in `manifest.json` and `package.json`, add it to `versions.json` with its `minAppVersion`, and move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and date.
+1. Set the same version in `manifest.json`, `package.json` and the first line of `README.md`, add it to `versions.json` with its `minAppVersion`, and move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and date.
 2. Run `./scripts/check.sh` and merge the change through a pull request after a green local run (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 3. Release:
 
@@ -15,7 +15,7 @@ GitHub Actions is not in use, so a release is built locally from a clean clone o
 
 The script clones `origin/main` into `~/.cache/obsidian-auto-commit/release/`, checks that `manifest.json` has that version and `CHANGELOG.md` a section for it, runs `scripts/check.sh`, writes `SHA256SUMS.txt`, tags (exactly the version, no `v`) and pushes the tag, creates the release with `main.js`, `manifest.json` and the checksums (the plugin has no `styles.css`), and reads it back with `scripts/check.sh --release`. Nothing from your working tree is published, and there is no build attestation. If publishing fails after the tag was pushed, the script removes the tag and any draft, so it can be run again; once a release exists it stays as it is and a fix gets a new version.
 
-Verify downloaded assets with `shasum -a 256 -c SHA256SUMS.txt`.
+Verify downloaded assets with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c SHA256SUMS.txt`).
 
 ## Community plugins
 

@@ -42,7 +42,7 @@ Under *Settings → Auto Commit*, turn on **Push after commit** and fill in the 
 
 - Only when that branch is checked out; on another branch nothing is pushed.
 - Never forced and never a pull: when the remote has commits you do not have, the push is refused and you sort it out in Git yourself.
-- SSH gets a five-second connect timeout, keepalives and `BatchMode=yes`, so an unreachable remote or a dead link fails within seconds and never asks for a password; a push that is still running after ten minutes is stopped. Nothing waits for it. Use a key that needs no typing, set in `~/.ssh/config` or your SSH agent: these options go in through `GIT_SSH_COMMAND`, which replaces a `core.sshCommand` in your Git configuration (a `GIT_SSH_COMMAND` you set yourself is kept).
+- SSH gets a five-second connect timeout, keepalives and `BatchMode=yes`, so an unreachable remote fails within seconds and a dead link within a minute and never asks for a password; a push that is still running after ten minutes is stopped. Nothing waits for it. Use a key that needs no typing, set in `~/.ssh/config` or your SSH agent: these options go in through `GIT_SSH_COMMAND`, which replaces a `core.sshCommand` in your Git configuration (a `GIT_SSH_COMMAND` you set yourself is kept).
 - A failure shows one notice; the same failure is not shown again until a push works. The next round tries again, also when nothing new was committed.
 
 The command **Push now** (`auto-commit:push`) pushes at once and always says how it went.

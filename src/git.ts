@@ -53,14 +53,14 @@ function isPushArgs(args: readonly string[]): boolean {
 	return match !== null && match[1] === match[2] && validName(match[1] ?? "");
 }
 
+/** Fail within seconds when the remote is unreachable or the link dies, and never ask for a password. */
+export const PUSH_SSH_COMMAND = "ssh -o ConnectTimeout=5 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o BatchMode=yes";
+
 /**
  * The environment for Git. A push gets SSH settings that make an unreachable
  * remote fail within seconds and never wait for a password, unless the user
  * set `GIT_SSH_COMMAND` themselves.
  */
-/** Fail within seconds when the remote is unreachable or the link dies, and never ask for a password. */
-export const PUSH_SSH_COMMAND = "ssh -o ConnectTimeout=5 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o BatchMode=yes";
-
 export function gitEnv(command: GitCommand, base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 	// No optional index refresh by `status` (it would take the index lock
 	// another Git process may want), never a prompt in a terminal, and

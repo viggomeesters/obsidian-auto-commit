@@ -1,39 +1,74 @@
-// The plugin never talks to a remote. Three guards: the source has no such
-// command, the one function that starts Git refuses it, and a real repository
-// with a remote is left exactly one commit ahead.
+// The plugin never receives from a remote, and sends only by a non-forced push
+// of one branch when the user turned that on. Guards: the source has no command
+// that receives, the one function that starts Git refuses any other form of
+// push, and a commit alone leaves the remote untouched.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Committer } from "../src/commit.ts";
-import { GIT_COMMANDS, runGit, timeoutFor } from "../src/git.ts";
+import { GIT_COMMANDS, pushArgs, runGit, timeoutFor } from "../src/git.ts";
 import type { GitCommand } from "../src/git.ts";
 import { git, remove, repo, write } from "./helpers.ts";
 
 const root = join(import.meta.dirname, "..");
 const sources = readdirSync(join(root, "src")).map((name) => ({ name, text: readFileSync(join(root, "src", name), "utf8") }));
 
-test("the source contains no push, pull, fetch, clone or remote", () => {
+test("the source contains no pull, fetch, clone or other command that receives", () => {
 	assert.ok(sources.length >= 4);
 	for (const { name, text } of sources) {
-		assert.doesNotMatch(text, /\b(push|pull|fetch|clone|remote|ls-remote|submodule)\b/i, name);
+		assert.doesNotMatch(text, /\b(pull|fetch|clone|ls-remote|submodule|remote (add|set-url|remove))\b/i, name);
 	}
+});
+
+test("push is named only by git.ts, push.ts and the files that use them", () => {
+	for (const { name, text } of sources) {
+		if (!["git.ts", "push.ts", "main.ts", "report.ts", "settings.ts"].includes(name)) assert.doesNotMatch(text, /\bpush\b/i, name);
+	}
+	// The one call to `git push` uses the arguments that pushArgs builds.
+	const push = sources.find((file) => file.name === "push.ts")?.text ?? "";
+	assert.deepEqual(push.match(/runGit\([^)]*"push".*/g), ['runGit(this.binary, this.dir, "push", pushArgs(remote, branch), [1]);']);
 });
 
 test("only git.ts starts a process, and without a shell", () => {
 	for (const { name, text } of sources) {
 		if (name !== "git.ts") assert.doesNotMatch(text, /child_process/, name);
 		assert.doesNotMatch(text, /\b(exec|execSync|spawn|spawnSync|fork)\s*\(|shell\s*:/, name);
-		assert.doesNotMatch(text, /--hard|--force|clean/, name);
+		assert.doesNotMatch(text, /--hard|--force|--mirror|--delete|clean/, name);
 	}
 });
 
-test("the allowed Git commands are local ones, and others are refused", async () => {
-	assert.deepEqual([...GIT_COMMANDS], ["rev-parse", "status", "add", "diff", "commit", "reset", "log"]);
+test("the allowed Git commands are local ones plus push, and others are refused", async () => {
+	assert.deepEqual([...GIT_COMMANDS], ["rev-parse", "status", "add", "diff", "commit", "reset", "log", "push"]);
 	const dir = repo();
-	for (const command of ["push", "pull", "fetch"]) {
+	for (const command of ["pull", "fetch", "clone", "remote"]) {
 		await assert.rejects(runGit("git", dir, command as GitCommand), /not allowed/);
 	}
+	remove(dir);
+});
+
+test("git push is refused in any form but one branch to the same branch", async () => {
+	const dir = repo();
+	const refused = [
+		[],
+		["origin", "main"],
+		["--porcelain", "origin"],
+		["--force", "origin", "refs/heads/main:refs/heads/main"],
+		["--porcelain", "--force", "origin", "refs/heads/main:refs/heads/main"],
+		["--porcelain", "origin", "+refs/heads/main:refs/heads/main"],
+		["--porcelain", "origin", "refs/heads/main:refs/heads/other"],
+		["--porcelain", "origin", ":refs/heads/main"],
+		["--porcelain", "-f", "refs/heads/main:refs/heads/main"],
+		["--porcelain", "origin", "refs/heads/main:refs/heads/main", "--force"],
+		["--porcelain", "--mirror", "refs/heads/main:refs/heads/main"],
+	];
+	for (const args of refused) {
+		await assert.rejects(runGit("git", dir, "push", args), /only allowed/, args.join(" "));
+	}
+	assert.throws(() => pushArgs("-f", "main"), /Invalid/);
+	assert.throws(() => pushArgs("origin", "+main"), /Invalid/);
+	assert.throws(() => pushArgs("origin", "main:other"), /Invalid/);
+	assert.deepEqual(pushArgs("legion", "main"), ["--porcelain", "legion", "refs/heads/main:refs/heads/main"]);
 	remove(dir);
 });
 
@@ -47,10 +82,10 @@ test("the interval is five minutes and the plugin sets no hotkey", () => {
 	assert.match(main, /finally \{\s*window\.clearTimeout\(slow\);/);
 });
 
-test("staging gets an hour, committing ten minutes, every other call two minutes", () => {
+test("staging gets an hour, committing ten minutes, a push ten minutes, every other call two minutes", () => {
 	// Measured: the first commit of a 16 GB vault needs over two minutes for `add`.
 	for (const command of GIT_COMMANDS) {
-		const expected = command === "add" ? 3_600_000 : command === "commit" ? 600_000 : 120_000;
+		const expected = command === "add" ? 3_600_000 : command === "commit" ? 600_000 : command === "push" ? 600_000 : 120_000;
 		assert.equal(timeoutFor(command), expected, command);
 	}
 	// ...and that table is what the one call to Git uses.

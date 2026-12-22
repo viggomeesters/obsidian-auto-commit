@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- Optional push: the setting **Push after commit** (off by default) pushes the branch you set (default `main`) to the remote you set (default `legion`) after each commit, in the background. Only when that branch is checked out, never forced and never a pull; SSH gets a five-second connect timeout, keepalives and no password prompt, and a push stops after ten minutes. A failure shows one notice and is retried in the next round (#16).
+- The command **Push now** (`auto-commit:push`) (#16).
+
 ## [0.1.0] - 2026-12-14
 
 The first release.

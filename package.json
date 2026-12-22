@@ -1,8 +1,8 @@
 {
 	"name": "obsidian-auto-commit",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"private": true,
-	"description": "Commit your vault to Git every five minutes, and on demand. It never pushes or pulls.",
+	"description": "Commit your vault to Git every five minutes, and on demand. Optionally pushes each commit to one remote; it never pulls.",
 	"license": "MIT",
 	"type": "module",
 	"scripts": {

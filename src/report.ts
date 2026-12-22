@@ -1,6 +1,7 @@
 // What the user gets to see for an outcome, free of Obsidian so it is tested.
 import { formatClock } from "./format.ts";
 import type { Outcome } from "./commit.ts";
+import type { PushOutcome } from "./push.ts";
 
 export interface Shown {
 	/** The last commit, or null when unknown; kept so the status bar can show it again. */
@@ -47,6 +48,34 @@ export function report(outcome: Outcome, manual: boolean, shown: Shown, now: Dat
 			const text = `Commit failed: ${outcome.message}`;
 			const repeat = !manual && shown.lastError === outcome.message;
 			return { status: text, notice: repeat ? null : text, shown: { lastAt: shown.lastAt, lastError: outcome.message } };
+		}
+	}
+}
+
+export interface PushReport {
+	/** Notice text; null shows none. */
+	notice: string | null;
+	/** The last push error, so an automatic push does not repeat the same notice. */
+	lastError: string;
+}
+
+/**
+ * `manual` is true for **Push now**. An automatic push is silent when it works
+ * or when HEAD is on another branch, and shows a failure once in a row.
+ */
+export function pushReport(outcome: PushOutcome, manual: boolean, remote: string, branch: string, lastError: string): PushReport {
+	switch (outcome.kind) {
+		case "pushed":
+			return { notice: manual ? `Pushed to ${remote}/${branch}` : null, lastError: "" };
+		case "up-to-date":
+			return { notice: manual ? `${remote}/${branch} is up to date` : null, lastError: "" };
+		case "other-branch":
+			return { notice: manual ? `Not pushed: on ${outcome.current}, not ${branch}` : null, lastError };
+		case "busy":
+			return { notice: manual ? "A push is already running" : null, lastError };
+		case "error": {
+			const repeat = !manual && lastError === outcome.message;
+			return { notice: repeat ? null : `Push to ${remote} failed: ${outcome.message}`, lastError: outcome.message };
 		}
 	}
 }

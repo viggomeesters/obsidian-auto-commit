@@ -25,10 +25,10 @@ The tests create real Git repositories under `~/.cache/obsidian-auto-commit/test
 
 ## Rules
 
-- No push, pull or fetch, and no runtime dependencies: see [how it works](docs/how-it-works.md).
+- No pull or fetch, push only as the optional non-forced push of one branch, and no runtime dependencies: see [how it works](docs/how-it-works.md).
 - `src/git.ts` is the only file that starts a process; a new Git subcommand is added to its list on purpose, with a test.
 - The commit logic stays free of Obsidian (`src/commit.ts`, `src/report.ts`) so it can be tested against real repositories.
-- UI text is English. No network access, no telemetry.
+- UI text is English. No network access other than that optional push, no telemetry.
 
 ## Screenshots
 

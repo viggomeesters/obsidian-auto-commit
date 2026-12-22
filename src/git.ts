@@ -18,8 +18,12 @@ const TIMEOUT_MS = 120_000;
  */
 const ADD_TIMEOUT_MS = 3_600_000;
 const COMMIT_TIMEOUT_MS = 600_000;
-/** A push runs in the background; a remote that hangs after connecting is given up after a minute. */
-const PUSH_TIMEOUT_MS = 60_000;
+/**
+ * A push runs in the background and may carry large attachments over a slow
+ * link, so it gets as long as a commit. An unreachable remote fails much sooner
+ * through the SSH options in `gitEnv`.
+ */
+const PUSH_TIMEOUT_MS = 600_000;
 
 export function timeoutFor(command: GitCommand): number {
 	if (command === "add") return ADD_TIMEOUT_MS;
@@ -54,13 +58,16 @@ function isPushArgs(args: readonly string[]): boolean {
  * remote fail within seconds and never wait for a password, unless the user
  * set `GIT_SSH_COMMAND` themselves.
  */
+/** Fail within seconds when the remote is unreachable or the link dies, and never ask for a password. */
+export const PUSH_SSH_COMMAND = "ssh -o ConnectTimeout=5 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o BatchMode=yes";
+
 export function gitEnv(command: GitCommand, base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 	// No optional index refresh by `status` (it would take the index lock
 	// another Git process may want), never a prompt in a terminal, and
 	// Git's messages in English so they can be recognised.
 	const env: NodeJS.ProcessEnv = { ...base, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0", LANGUAGE: "en" };
 	if (command === "push" && (base.GIT_SSH_COMMAND ?? "") === "") {
-		env.GIT_SSH_COMMAND = "ssh -o ConnectTimeout=5 -o BatchMode=yes";
+		env.GIT_SSH_COMMAND = PUSH_SSH_COMMAND;
 	}
 	return env;
 }

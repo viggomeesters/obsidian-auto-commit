@@ -28,7 +28,7 @@ Off by default. With **Push after commit** on, a round that made a commit (or a 
 | 1 | `git rev-parse --symbolic-full-name HEAD` | Not `refs/heads/<branch>`: nothing is pushed, silently; the command says which branch is checked out. |
 | 2 | `git push --porcelain <remote> refs/heads/<branch>:refs/heads/<branch>` | Pushed, up to date, or an error. |
 
-The push uses the same `git` program, folder and environment as the commit, so a Git directory outside the vault (a `.git` file, or `GIT_DIR`) works the same. It gets `GIT_SSH_COMMAND="ssh -o ConnectTimeout=5 -o BatchMode=yes"` unless you set `GIT_SSH_COMMAND` yourself, and is stopped after one minute. Two pushes never run at the same time.
+The push uses the same `git` program, folder and environment as the commit, so a Git directory outside the vault (a `.git` file, or `GIT_DIR`) works the same. It gets `GIT_SSH_COMMAND="ssh -o ConnectTimeout=5 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o BatchMode=yes"` unless you set `GIT_SSH_COMMAND` yourself; that replaces a `core.sshCommand` from your Git configuration, so keep keys and host settings in `~/.ssh/config` or your SSH agent. A push is stopped after ten minutes. Two pushes never run at the same time: a commit made while one runs is pushed right after it.
 
 | Situation | Notice |
 | --- | --- |

@@ -85,9 +85,9 @@ test("a Git directory outside the vault works, as for the commit", async () => {
 	remove(dir, bare, store);
 });
 
-test("an unreachable SSH remote fails within seconds and never asks for a password", async () => {
+test("a push gets an SSH connect timeout, keepalives and batch mode, unless the user set their own", () => {
 	const env = gitEnv("push", {});
-	assert.equal(env.GIT_SSH_COMMAND, "ssh -o ConnectTimeout=5 -o BatchMode=yes");
+	assert.equal(env.GIT_SSH_COMMAND, "ssh -o ConnectTimeout=5 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o BatchMode=yes");
 	assert.equal(env.GIT_TERMINAL_PROMPT, "0");
 	// The user's own SSH command wins; other calls get none.
 	assert.equal(gitEnv("push", { GIT_SSH_COMMAND: "ssh -i key" }).GIT_SSH_COMMAND, "ssh -i key");

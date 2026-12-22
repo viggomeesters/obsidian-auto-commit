@@ -82,10 +82,10 @@ test("the interval is five minutes and the plugin sets no hotkey", () => {
 	assert.match(main, /finally \{\s*window\.clearTimeout\(slow\);/);
 });
 
-test("staging gets an hour, committing ten minutes, a push one minute, every other call two minutes", () => {
+test("staging gets an hour, committing ten minutes, a push ten minutes, every other call two minutes", () => {
 	// Measured: the first commit of a 16 GB vault needs over two minutes for `add`.
 	for (const command of GIT_COMMANDS) {
-		const expected = command === "add" ? 3_600_000 : command === "commit" ? 600_000 : command === "push" ? 60_000 : 120_000;
+		const expected = command === "add" ? 3_600_000 : command === "commit" ? 600_000 : command === "push" ? 600_000 : 120_000;
 		assert.equal(timeoutFor(command), expected, command);
 	}
 	// ...and that table is what the one call to Git uses.

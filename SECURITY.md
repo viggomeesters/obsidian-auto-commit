@@ -10,4 +10,4 @@ Do not open a public issue for a security problem. Report it privately through G
 
 ## What the plugin does on your computer
 
-It runs the `git` program that is installed on your computer, in the vault folder, with a fixed list of local commands (`rev-parse`, `status`, `add`, `diff`, `commit`, `reset`, `log`) and no shell. It has no network access and never pushes, pulls or fetches. Git itself runs the hooks of your repository (such as `pre-commit`) when it commits.
+It runs the `git` program that is installed on your computer, in the vault folder, with a fixed list of commands (`rev-parse`, `status`, `add`, `diff`, `commit`, `reset`, `log`, `push`) and no shell. It never pulls or fetches. `push` is only used when you turn on **Push after commit** or run **Push now**, and only in one form: one branch to the branch of the same name on the remote you set, never forced. That push is the only network access, through Git and your SSH or HTTPS setup. Git itself runs the hooks of your repository (such as `pre-commit`) when it commits.

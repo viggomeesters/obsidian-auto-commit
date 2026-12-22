@@ -1,9 +1,9 @@
 {
   "id": "auto-commit",
   "name": "Auto Commit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.15.1",
-  "description": "Commit your vault to Git every five minutes, and on demand. It never pushes or pulls.",
+  "description": "Commit your vault to Git every five minutes, and on demand. Optionally pushes each commit to one remote; it never pulls.",
   "author": "viggomeesters",
   "authorUrl": "https://github.com/viggomeesters",
   "isDesktopOnly": true

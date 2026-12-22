@@ -19,6 +19,24 @@ The look of step 2 is repeated right before step 4 and before step 5, because `g
 
 When Obsidian starts, one `git log -1` reads the time of the last commit for the status bar.
 
+## Push (optional)
+
+Off by default. With **Push after commit** on, a round that made a commit (or a round without changes after a push that failed) starts a push in the background; the next round does not wait for it.
+
+| Step | Git call | Result |
+| --- | --- | --- |
+| 1 | `git rev-parse --symbolic-full-name HEAD` | Not `refs/heads/<branch>`: nothing is pushed, silently; the command says which branch is checked out. |
+| 2 | `git push --porcelain <remote> refs/heads/<branch>:refs/heads/<branch>` | Pushed, up to date, or an error. |
+
+The push uses the same `git` program, folder and environment as the commit, so a Git directory outside the vault (a `.git` file, or `GIT_DIR`) works the same. It gets `GIT_SSH_COMMAND="ssh -o ConnectTimeout=5 -o BatchMode=yes"` unless you set `GIT_SSH_COMMAND` yourself, and is stopped after one minute. Two pushes never run at the same time.
+
+| Situation | Notice |
+| --- | --- |
+| Pushed or up to date, after a commit | none |
+| Another branch checked out, after a commit | none |
+| Failed (unreachable, refused, no such remote) | `Push to <remote> failed: …`, once; the same failure again only after a push worked |
+| **Push now** | always: `Pushed to legion/main`, `legion/main is up to date`, `Not pushed: on draft, not main`, or the failure |
+
 ## What gets committed
 
 - **Something is staged** (you ran `git add` yourself, in a terminal or another tool): exactly that is committed. Other changes stay as they are, also later edits to a file you staged.
@@ -64,8 +82,8 @@ The time has a date in front when the last commit was not today. Errors include 
 
 - Desktop only, Obsidian 1.15.1 or later: that is the version the plugin was tested on; older versions are not supported. The plugin runs the `git` program found on the `PATH` that Obsidian got from the system.
 - The vault folder must be the top folder of the repository, so that "stage everything" can never reach files outside the vault.
-- The interval, the message and the date format are fixed. There are no settings.
-- No push, pull or fetch, no history and no diff view. `src/git.ts` allows only `rev-parse`, `status`, `add`, `diff`, `commit`, `reset` and `log`; tests pin that list and fail when the source names a command that talks to another repository.
+- The interval, the message and the date format are fixed. The only settings are the optional push: on or off, remote and branch.
+- No pull or fetch, no history and no diff view. `src/git.ts` allows only `rev-parse`, `status`, `add`, `diff`, `commit`, `reset`, `log` and `push`, and refuses any push but `--porcelain <remote> refs/heads/<branch>:refs/heads/<branch>`; tests pin that list and fail when the source names a command that receives from another repository.
 - A Git call that takes too long is stopped and reported as an error: staging after an hour, the commit after ten minutes, every other call after two minutes. Staging gets that long because the first commit of a large vault takes minutes (see below). On Windows a stopped Git can leave `index.lock` behind, which you then remove yourself. Not tested on Windows or macOS.
 - When Git refuses the first commit of a large vault (no name and email set, or a hook that says no), the staging is taken back and the next round stages everything again, which takes minutes each time. Solve the refusal first; the status bar names it.
 - One file that Git cannot stage (unreadable, or a folder with a fresh `git init` and no commits) makes `git add` fail, and nothing is committed until that is solved. The status bar says so every round; the notice comes once.
